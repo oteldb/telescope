@@ -12,7 +12,7 @@ require (
 	github.com/go-faster/figureout v0.7.1
 	github.com/go-faster/jx v1.2.0
 	github.com/go-faster/pl v0.5.0
-	github.com/go-faster/sdk v0.40.0
+	github.com/go-faster/sdk v0.41.0
 	github.com/go-faster/yaml v0.4.6
 	github.com/modelcontextprotocol/go-sdk v1.9.0
 	github.com/muesli/termenv v0.16.0
@@ -49,7 +49,7 @@ require (
 	go.uber.org/multierr v1.11.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
 	golang.org/x/oauth2 v0.35.0 // indirect
-	golang.org/x/sync v0.23.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.48.0 // indirect
 	golang.org/x/text v0.42.0 // indirect
 	golang.org/x/time v0.15.0 // indirect
