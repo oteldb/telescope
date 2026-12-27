@@ -3,6 +3,7 @@ package source
 import (
 	"context"
 	"io"
+	"io/fs"
 	"net"
 	"net/http"
 	"net/url"
@@ -68,7 +69,12 @@ func (e Endpoint) api(path string, params url.Values) (string, error) {
 	if u.Scheme == "" || u.Host == "" {
 		return "", errors.Errorf("endpoint url %q needs a scheme and a host", e.URL)
 	}
-	u = u.JoinPath(path)
+	// A trace ID or service name must not let JoinPath climb out of the API route.
+	decoded, err := url.PathUnescape(path)
+	if err != nil || !fs.ValidPath(strings.TrimPrefix(decoded, "/")) {
+		return "", errors.Errorf("invalid API path %q", path)
+	}
+	u = u.JoinPath(path) //nolint:gosec // G125: validated above, and dynamic segments are already escaped.
 	u.RawQuery = params.Encode()
 	return u.String(), nil
 }
@@ -130,7 +136,7 @@ func httpClient(e Endpoint) *http.Client {
 	tr.ResponseHeaderTimeout = 30 * time.Second
 	if e.Insecure {
 		tr.TLSClientConfig = tr.TLSClientConfig.Clone()
-		tr.TLSClientConfig.InsecureSkipVerify = true
+		tr.TLSClientConfig.InsecureSkipVerify = true //nolint:gosec // G402: the endpoint explicitly opted out of TLS verification.
 	}
 	return &http.Client{Transport: tr}
 }

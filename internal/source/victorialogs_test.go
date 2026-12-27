@@ -343,6 +343,17 @@ func TestEndpointAPI(t *testing.T) {
 	require.ErrorContains(t, err, "scheme")
 }
 
+func TestEndpointAPIPreservesEscapedNamesAndRejectsTraversal(t *testing.T) {
+	e := Endpoint{URL: "https://grafana.example.com/proxy"}
+	for _, path := range []string{"/api/traces/.", "/api/traces/..", "/api/services/%2e%2e/operations", "/api/services/a%2F..%2Fb/operations"} {
+		_, err := e.api(path, nil)
+		require.ErrorContains(t, err, "invalid API path")
+	}
+	got, err := e.api("/api/services/team%2Fapi/operations", nil)
+	require.NoError(t, err)
+	require.Equal(t, "https://grafana.example.com/proxy/api/services/team%2Fapi/operations", got)
+}
+
 func TestEndpointLabel(t *testing.T) {
 	require.Equal(t, "prod", Endpoint{Name: "prod", URL: "https://logs.example.com"}.Label())
 	require.Equal(t, "logs.example.com", Endpoint{URL: "https://logs.example.com/x"}.Label())
